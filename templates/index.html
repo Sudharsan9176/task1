@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Strength Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Password Strength Analyzer</h1>
+      <p>Evaluate password length, complexity, and uniqueness, get stronger alternatives, and prevent password reuse.</p>
+    </header>
+
+    <section class="card">
+      <div class="input-row">
+        <div class="field">
+          <label for="username">Account / Username</label>
+          <input type="text" id="username" value="default" placeholder="e.g. alice">
+        </div>
+        <div class="field password-field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" placeholder="Type a password to analyze..." autocomplete="off">
+            <button type="button" id="toggle-vis" class="btn-secondary">Show</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="meter-section">
+        <div class="meter-header">
+          <span id="strength-label" class="badge">Empty</span>
+          <span id="score-text">Score: 0 / 100</span>
+        </div>
+        <div class="meter-track">
+          <div id="meter-fill" class="meter-fill"></div>
+        </div>
+        <div class="stats-row">
+          <span>Entropy: <strong id="entropy-val">0.0 bits</strong></span>
+          <span>Estimated Crack Time: <strong id="crack-time">Instant</strong></span>
+        </div>
+      </div>
+
+      <div id="reuse-alert" class="alert hidden"></div>
+
+      <div class="actions">
+        <button type="button" id="save-btn" class="btn-primary">Save Password to History</button>
+        <button type="button" id="refresh-gen" class="btn-secondary">New Suggestions</button>
+      </div>
+      <div id="save-status" class="status-msg"></div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Security Checklist</h2>
+        <ul id="checklist" class="checklist">
+          <li data-check="min_length">At least 8 characters</li>
+          <li data-check="recommended_length">12+ characters (recommended)</li>
+          <li data-check="uppercase">Uppercase letter (A-Z)</li>
+          <li data-check="lowercase">Lowercase letter (a-z)</li>
+          <li data-check="digit">Number (0-9)</li>
+          <li data-check="special">Special character (!@#$...)</li>
+          <li data-check="not_common">Not a common password</li>
+          <li data-check="no_patterns">No obvious sequences or repeats</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Recommendations</h2>
+        <ul id="feedback-list" class="feedback-list">
+          <li>Enter a password to evaluate its strength.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Suggested Stronger Alternatives</h2>
+      <p class="muted">Generated using Python's <code>secrets</code> module (cryptographically secure randomness). Click Use to test or Copy to copy.</p>
+      <div id="suggestions-list" class="suggestions-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Saved Password History (Salted Hashes)</h2>
+      <p class="muted">Passwords are never stored in plaintext. Each entry uses a unique 16-byte random salt and 100,000 iterations of PBKDF2-HMAC-SHA256.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Salt (Preview)</th>
+              <th>PBKDF2 Hash (Preview)</th>
+              <th>Saved At</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="4" class="muted">No passwords saved yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
